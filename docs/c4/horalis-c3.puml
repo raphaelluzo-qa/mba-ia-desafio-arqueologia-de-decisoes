@@ -1,0 +1,38 @@
+@startuml horalis-c3
+!include <C4/C4_Component>
+
+title Horalis — Componentes do container da aplicação (C3)
+
+Container_Boundary(app, "Aplicação Laravel") {
+  Component(painel, "Painel Blade", "Blade / Laravel", "Telas da recepção e dos profissionais")
+  Component(api, "API v1", "Laravel / Sanctum", "Rotas /api/v1 do app do paciente")
+  Component(tenancy, "Tenancy", "Laravel", "Escopo global BelongsToTenant e middleware IdentificarTenant")
+  Component(agenda, "Agenda / Disponibilidade", "Laravel", "Horários livres, bloqueios e sobreposição de agendamentos")
+  Component(lembretes, "Lembretes", "Laravel", "Comando lembretes:enfileirar e job EnviarLembreteAgendamento")
+  Component(canais, "Canais de lembrete", "Laravel", "Interface CanalLembrete: WhatsApp, SMS e log, com fallback")
+  Component(anexos, "Anexos", "Laravel / Flysystem", "Upload para o S3 e URL temporária de download")
+  Component(criptografia, "Criptografia", "Laravel", "Cast encrypted de CPF/notas e hash do CPF para busca")
+  Component(eventos, "Eventos e listeners", "Laravel", "Mudança de status do agendamento e aviso à lista de espera")
+}
+
+ContainerDb(postgres, "PostgreSQL", "PostgreSQL 16", "Schema único, tabelas com tenant_id")
+Container(redis, "Redis", "Redis 7.2", "Fila, sessão e cache")
+System_Ext(twilio, "Twilio", "SMS de lembrete")
+System_Ext(meta, "Meta Cloud API", "WhatsApp de lembrete")
+System_Ext(s3, "Amazon S3", "Anexos, acesso só por URL temporária")
+
+Rel(painel, tenancy, "Identifica a clínica do usuário")
+Rel(api, tenancy, "Identifica a clínica pelo token")
+Rel(painel, agenda, "Consulta e altera agendamentos")
+Rel(api, agenda, "Consulta horários e agendamentos")
+Rel(painel, anexos, "Envia e baixa anexos")
+Rel(tenancy, postgres, "Carrega o tenant", "PostgreSQL / PDO")
+Rel(agenda, postgres, "Lê e escreve", "PostgreSQL / PDO")
+Rel(lembretes, canais, "Envia pelo canal escolhido")
+Rel(lembretes, redis, "Despacha jobs e usa locks", "Redis")
+Rel(canais, twilio, "Envia SMS", "HTTPS")
+Rel(canais, meta, "Envia WhatsApp", "HTTPS")
+Rel(anexos, s3, "Upload e download", "HTTPS / S3")
+Rel(criptografia, postgres, "Lê e escreve CPF/notas criptografados", "PostgreSQL / PDO")
+Rel(eventos, postgres, "Atualiza a lista de espera", "PostgreSQL / PDO")
+@enduml

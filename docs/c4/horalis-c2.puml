@@ -1,0 +1,39 @@
+@startuml horalis-c2
+!include <C4/C4_Container>
+
+title Horalis — Diagrama de containers (C2)
+
+Person(recepcao, "Recepção / profissional", "Equipe da clínica")
+Person(paciente, "Paciente", "Usa o app do paciente")
+
+System_Boundary(horalis, "Horalis") {
+  Container(nginx, "nginx", "nginx", "Reverse proxy HTTP")
+  Container(app, "Aplicação Laravel", "PHP 8.2 / Laravel 10", "Painel Blade e API /api/v1")
+  Container(worker, "Worker", "PHP 8.2 / Laravel 10", "Processa as filas do Redis")
+  Container(scheduler, "Scheduler", "PHP 8.2 / Laravel 10", "Dispara comandos agendados")
+  ContainerDb(postgres, "PostgreSQL", "PostgreSQL 16", "Schema único, tabelas com tenant_id")
+  Container(redis, "Redis", "Redis 7.2", "Fila, sessão e cache")
+}
+
+System_Ext(twilio, "Twilio", "SMS de lembrete")
+System_Ext(meta, "Meta Cloud API", "WhatsApp de lembrete")
+System_Ext(app_paciente, "App do paciente", "Cliente mobile externo ao repositório")
+System_Ext(s3, "Amazon S3", "Anexos, acesso só por URL temporária")
+System_Ext(sentry, "Sentry", "Relato de erros")
+
+Rel(recepcao, nginx, "Usa o painel", "HTTPS")
+Rel(paciente, app_paciente, "Usa", "iOS / Android")
+Rel(app_paciente, nginx, "Usa a API", "HTTPS / JSON")
+Rel(nginx, app, "Repasse HTTP", "HTTP")
+Rel(app, postgres, "Lê e escreve", "PostgreSQL / PDO")
+Rel(app, redis, "Lê sessão e cache", "Redis")
+Rel(app, s3, "Upload e download de anexos", "HTTPS / S3")
+Rel(app, sentry, "Envia erros", "HTTPS")
+Rel(worker, redis, "Consome jobs", "Redis")
+Rel(worker, postgres, "Lê e escreve", "PostgreSQL / PDO")
+Rel(worker, twilio, "Envia SMS", "HTTPS")
+Rel(worker, meta, "Envia WhatsApp", "HTTPS")
+Rel(worker, sentry, "Envia erros", "HTTPS")
+Rel(scheduler, postgres, "Seleciona agendamentos", "PostgreSQL / PDO")
+Rel(scheduler, redis, "Enfileira lembretes", "Redis")
+@enduml
