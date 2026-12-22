@@ -31,7 +31,7 @@ flowchart LR
     ADR006 -- supersedes --> ADR004
     ADR010 -- supersedes --> ADR005
     ADR007 -- relates to --> ADR006
-    ADR015 -- relates to --> ADR007
+    ADR015 -- amends --> ADR007
     ADR008 -- relates to --> ADR003
     ADR010 -- relates to --> ADR009
     ADR011 -- relates to --> ADR009
@@ -39,7 +39,7 @@ flowchart LR
     ADR013 -- depends on --> ADR012
 ```
 
-O diagrama corresponde aos metadados das ADRs: dependências, substituições e relações são desenhadas uma vez por par. As substituições aparecem também na ADR antiga, com status `Superseded`.
+O diagrama corresponde aos metadados das ADRs: dependências, substituições, emendas e relações são desenhadas uma vez por par. As substituições aparecem também na ADR antiga, com status `Superseded`; as emendas permanecem com as ADRs envolvidas em `Accepted`.
 
 ## Candidatos avaliados que não viraram ADR
 

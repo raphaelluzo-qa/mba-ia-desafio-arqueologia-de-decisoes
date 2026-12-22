@@ -2,7 +2,8 @@
 
 - **Status:** Accepted
 - **Data:** 2020-03-10
-- **Relates to:** [ADR-006](ADR-006-lembretes-assincronos-fila-redis.md), [ADR-015](ADR-015-whatsapp-canal-principal-com-fallback.md)
+- **Relates to:** [ADR-006](ADR-006-lembretes-assincronos-fila-redis.md)
+- **Amended by:** [ADR-015](ADR-015-whatsapp-canal-principal-com-fallback.md)
 
 ## Contexto
 
